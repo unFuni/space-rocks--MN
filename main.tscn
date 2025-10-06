@@ -1,0 +1,45 @@
+[gd_scene load_steps=10 format=3 uid="uid://qwy1ehq5kle7"]
+
+[ext_resource type="Texture2D" uid="uid://b1hc2y5vy852t" path="res://assets/space_background.png" id="1_ok5u7"]
+[ext_resource type="Script" path="res://main.gd" id="1_wt67p"]
+[ext_resource type="PackedScene" uid="uid://b7bpbk0wk3uk2" path="res://rock.tscn" id="2_j468y"]
+[ext_resource type="PackedScene" uid="uid://cxwmywkb346kn" path="res://player.tscn" id="2_rr7yp"]
+[ext_resource type="PackedScene" uid="uid://df0n0w1ird0yj" path="res://hud.tscn" id="5_v3uwf"]
+[ext_resource type="AudioStream" uid="uid://bp50tqqslj1vo" path="res://assets/sounds/explosion.wav" id="6_h0e60"]
+[ext_resource type="AudioStream" uid="uid://ytspwhn52tge" path="res://assets/sounds/levelup.ogg" id="7_gexe3"]
+[ext_resource type="AudioStream" uid="uid://bl7lm56fawxca" path="res://assets/sounds/Funky-Gameplay_Looping.ogg" id="8_tydye"]
+
+[sub_resource type="Curve2D" id="Curve2D_l8ddr"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1152, 0, 0, 0, 0, 0, 1152, 648, 0, 0, 0, 0, 0, 648, 0, 0, 0, 0, 0, 0)
+}
+point_count = 5
+
+[node name="Main" type="Node"]
+script = ExtResource("1_wt67p")
+rock_scene = ExtResource("2_j468y")
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(608, 336)
+texture = ExtResource("1_ok5u7")
+
+[node name="Player" parent="." instance=ExtResource("2_rr7yp")]
+
+[node name="RockPath" type="Path2D" parent="."]
+curve = SubResource("Curve2D_l8ddr")
+
+[node name="RockSpawn" type="PathFollow2D" parent="RockPath"]
+
+[node name="HUD" parent="." instance=ExtResource("5_v3uwf")]
+
+[node name="ExplosionSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_h0e60")
+
+[node name="LevelUpSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_gexe3")
+
+[node name="Music" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("8_tydye")
+
+[connection signal="lives_changed" from="Player" to="HUD" method="update_lives"]
+[connection signal="start_game" from="HUD" to="." method="new_game"]

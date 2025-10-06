@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3 uid="uid://cxwmywkb346kn"]
+
+[ext_resource type="Script" path="res://player.gd" id="1_7s3f7"]
+[ext_resource type="Texture2D" uid="uid://cu7s3novcq3kw" path="res://assets/player_ship.png" id="2_h84il"]
+[ext_resource type="PackedScene" uid="uid://n0kibx0261qv" path="res://bullet.tscn" id="2_m1d6d"]
+[ext_resource type="PackedScene" uid="uid://3omjojqxq6nk" path="res://explosion.tscn" id="4_1fcg4"]
+[ext_resource type="AudioStream" uid="uid://cp4c8pf8p6crq" path="res://assets/sounds/laser.ogg" id="5_3q3tf"]
+[ext_resource type="AudioStream" uid="uid://cr86ojvkbfbkr" path="res://assets/sounds/engine.ogg" id="6_qfdaq"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_38tn5"]
+radius = 32.0
+
+[node name="Player" type="RigidBody2D"]
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 1.0
+angular_damp = 5.0
+script = ExtResource("1_7s3f7")
+bullet_scene = ExtResource("2_m1d6d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5708
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2_h84il")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CircleShape2D_38tn5")
+
+[node name="Muzzle" type="Marker2D" parent="."]
+position = Vector2(50, 0)
+
+[node name="GunCooldown" type="Timer" parent="."]
+one_shot = true
+autostart = true
+
+[node name="Explosion" parent="." instance=ExtResource("4_1fcg4")]
+visible = false
+
+[node name="InvulnerabilityTimer" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[node name="LaserSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_3q3tf")
+volume_db = -7.0
+
+[node name="EngineSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_qfdaq")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="GunCooldown" to="." method="_on_gun_cooldown_timeout"]
+[connection signal="timeout" from="InvulnerabilityTimer" to="." method="_on_invulnerability_timer_timeout"]
